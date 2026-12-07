@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Bensaid — Département de Microbiologie">
+
+<title>Régression Logistique Appliquée à la Microbiologie</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="reg-log_files/libs/clipboard/clipboard.min.js"></script>
+<script src="reg-log_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="reg-log_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="reg-log_files/libs/quarto-html/popper.min.js"></script>
+<script src="reg-log_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="reg-log_files/libs/quarto-html/anchor.min.js"></script>
+<link href="reg-log_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="reg-log_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="reg-log_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="reg-log_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="reg-log_files/libs/bootstrap/bootstrap-faffc7172f3f8495178d03820fe670d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="reg-log_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="reg-log_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="reg-log_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="reg-log_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Plan du cours</h2>
+   
+  <ul>
+  <li><a href="#introduction-pourquoi-la-régression-logistique-en-microbiologie" id="toc-introduction-pourquoi-la-régression-logistique-en-microbiologie" class="nav-link active" data-scroll-target="#introduction-pourquoi-la-régression-logistique-en-microbiologie"><span class="header-section-number">1</span> Introduction : Pourquoi la régression logistique en microbiologie ?</a></li>
+  <li><a href="#fondements-mathématiques-du-modèle" id="toc-fondements-mathématiques-du-modèle" class="nav-link" data-scroll-target="#fondements-mathématiques-du-modèle"><span class="header-section-number">2</span> Fondements mathématiques du modèle</a>
+  <ul class="collapse">
+  <li><a href="#de-la-probabilité-au-logit" id="toc-de-la-probabilité-au-logit" class="nav-link" data-scroll-target="#de-la-probabilité-au-logit"><span class="header-section-number">2.1</span> De la probabilité au Logit</a></li>
+  <li><a href="#simulateur-interactif-courbe-de-croissance-inhibition-r-base" id="toc-simulateur-interactif-courbe-de-croissance-inhibition-r-base" class="nav-link" data-scroll-target="#simulateur-interactif-courbe-de-croissance-inhibition-r-base"><span class="header-section-number">2.2</span> Simulateur interactif : Courbe de croissance / inhibition (R base)</a></li>
+  <li><a href="#interprétation-biologique-les-odds-ratios-or" id="toc-interprétation-biologique-les-odds-ratios-or" class="nav-link" data-scroll-target="#interprétation-biologique-les-odds-ratios-or"><span class="header-section-number">2.3</span> Interprétation biologique : les Odds Ratios (OR)</a></li>
+  </ul></li>
+  <li><a href="#travaux-pratiques-antibiorésistance-chez-escherichia-coli-r-base" id="toc-travaux-pratiques-antibiorésistance-chez-escherichia-coli-r-base" class="nav-link" data-scroll-target="#travaux-pratiques-antibiorésistance-chez-escherichia-coli-r-base"><span class="header-section-number">3</span> Travaux Pratiques : Antibiorésistance chez <em>Escherichia coli</em> (R base)</a>
+  <ul class="collapse">
+  <li><a href="#simulation-de-la-cohorte-clinique" id="toc-simulation-de-la-cohorte-clinique" class="nav-link" data-scroll-target="#simulation-de-la-cohorte-clinique"><span class="header-section-number">3.1</span> Simulation de la cohorte clinique</a></li>
+  <li><a href="#ajustement-du-modèle-et-calcul-des-odds-ratios" id="toc-ajustement-du-modèle-et-calcul-des-odds-ratios" class="nav-link" data-scroll-target="#ajustement-du-modèle-et-calcul-des-odds-ratios"><span class="header-section-number">3.2</span> Ajustement du modèle et calcul des Odds Ratios</a></li>
+  <li><a href="#visualisation-forestière-forest-plot-des-odds-ratios-en-r-base" id="toc-visualisation-forestière-forest-plot-des-odds-ratios-en-r-base" class="nav-link" data-scroll-target="#visualisation-forestière-forest-plot-des-odds-ratios-en-r-base"><span class="header-section-number">3.3</span> Visualisation forestière (<em>Forest Plot</em>) des Odds Ratios en R base</a></li>
+  </ul></li>
+  <li><a href="#évaluation-diagnostique-du-modèle-r-base" id="toc-évaluation-diagnostique-du-modèle-r-base" class="nav-link" data-scroll-target="#évaluation-diagnostique-du-modèle-r-base"><span class="header-section-number">4</span> Évaluation diagnostique du modèle (R base)</a></li>
+  <li><a href="#conditions-dapplication-et-vigilance-méthodologique" id="toc-conditions-dapplication-et-vigilance-méthodologique" class="nav-link" data-scroll-target="#conditions-dapplication-et-vigilance-méthodologique"><span class="header-section-number">5</span> Conditions d’application et vigilance méthodologique</a></li>
+  <li><a href="#exercice-dapplication-auto-corrigé" id="toc-exercice-dapplication-auto-corrigé" class="nav-link" data-scroll-target="#exercice-dapplication-auto-corrigé"><span class="header-section-number">6</span> Exercice d’application auto-corrigé</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Régression Logistique Appliquée à la Microbiologie</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<p class="subtitle lead">Cours magistral et travaux pratiques interactifs en R base (Master Microbiologie)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur·rice</div>
+    <div class="quarto-title-meta-contents">
+             <p>Bensaid — Département de Microbiologie </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date de publication</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">7 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImVjaG8iOmZhbHNlLCJlZGl0IjpmYWxzZSwiZXZhbCI6dHJ1ZSwiaW5jbHVkZSI6ZmFsc2UsIm91dHB1dCI6ZmFsc2V9LCJjb2RlIjoic2V0LnNlZWQoMjAyNikifQ==
+</script>
+</div>
+</div>
+<section id="introduction-pourquoi-la-régression-logistique-en-microbiologie" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction-pourquoi-la-régression-logistique-en-microbiologie"><span class="header-section-number">1</span> Introduction : Pourquoi la régression logistique en microbiologie ?</h2>
+<p>En microbiologie, de nombreux phénomènes biologiques et cliniques s’expriment sous forme d’événements <strong>binaires</strong> (dichotomiques, codés <span class="math inline">\(Y \in \{0, 1\}\)</span>) plutôt que par des mesures continues :</p>
+<ul>
+<li><strong>Microbiologie prévisionnelle :</strong> Croissance (<span class="math inline">\(Y = 1\)</span>) vs non-croissance (<span class="math inline">\(Y = 0\)</span>) de <em>Listeria monocytogenes</em> selon la concentration en conservateur, le pH ou l’activité de l’eau (<span class="math inline">\(a_w\)</span>).</li>
+<li><strong>Épidémiologie et antibiorésistance :</strong> Souche résistante (<span class="math inline">\(Y = 1\)</span>) vs sensible (<span class="math inline">\(Y = 0\)</span>) à un antibiotique selon l’exposition préalable, le service hospitalier ou la présence d’un gène de résistance.</li>
+<li><strong>Pathogénicité et virulence :</strong> Survie ou mortalité d’un modèle hôte après inoculation d’une dose bactérienne donnée.</li>
+<li><strong>Diagnostic environnemental :</strong> Détection positive (<span class="math inline">\(Y = 1\)</span>) vs négative (<span class="math inline">\(Y = 0\)</span>) d’un pathogène dans un échantillon d’eau ou d’aliment.</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled" title="Pourquoi ne pas utiliser une régression linéaire classique ?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Pourquoi ne pas utiliser une régression linéaire classique ?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si l’on modélise directement <span class="math inline">\(Y = \beta_0 + \beta_1 X + \epsilon\)</span> par les moindres carrés :</p>
+<ol type="1">
+<li>Les valeurs prédites peuvent sortir de l’intervalle <span class="math inline">\([0, 1]\)</span> (probabilités négatives ou supérieures à 100 %).</li>
+<li>La variance des résidus n’est pas constante (<strong>hétéroscédasticité</strong>, car <span class="math inline">\(\text{Var}(Y) = P(1-P)\)</span> dépend de <span class="math inline">\(X\)</span>).</li>
+<li>Les résidus ne suivent pas une loi normale, mais une <strong>loi de Bernoulli</strong>.</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+<section id="fondements-mathématiques-du-modèle" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="fondements-mathématiques-du-modèle"><span class="header-section-number">2</span> Fondements mathématiques du modèle</h2>
+<section id="de-la-probabilité-au-logit" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="de-la-probabilité-au-logit"><span class="header-section-number">2.1</span> De la probabilité au Logit</h3>
+<p>Soit <span class="math inline">\(P = P(Y = 1 \mid X_1, \dots, X_k)\)</span> la probabilité que l’événement biologique se produise. On définit successivement :</p>
+<ol type="1">
+<li><p><strong>La cote (<em>Odds</em>) :</strong> le rapport entre la probabilité que l’événement survienne et la probabilité qu’il ne survienne pas : <span class="math display">\[\text{Odds} = \text{P}/{1 - P} \in ]0, +\infty[\]</span></p></li>
+<li><p><strong>La transformation Logit :</strong> le logarithme népérien de la cote, qui ramène l’échelle sur <span class="math inline">\(]-\infty, +\infty[\)</span> et permet d’écrire une combinaison linéaire des variables explicatives : <span class="math display">\[\text{logit}(P) = \ln\left(\frac{P}{1 - P}\right) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_k X_k = z\]</span></p></li>
+<li><p><strong>La fonction sigmoïde (logistique inverse) :</strong> en isolant <span class="math inline">\(P\)</span>, on obtient la courbe en « S » caractéristique : <span class="math display">\[P(Y = 1 \mid X) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 X_1 + \dots + \beta_k X_k)}}\]</span></p></li>
+</ol>
+</section>
+<section id="simulateur-interactif-courbe-de-croissance-inhibition-r-base" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="simulateur-interactif-courbe-de-croissance-inhibition-r-base"><span class="header-section-number">2.2</span> Simulateur interactif : Courbe de croissance / inhibition (R base)</h3>
+<p>Modifiez les paramètres <span class="math inline">\(\beta_0\)</span> (ordonnée à l’origine) et <span class="math inline">\(\beta_1\)</span> (effet de la concentration en nisine) dans le bloc ci-dessous et cliquez sur <strong>Run Code</strong> pour visualiser l’effet sur la probabilité de croissance de <em>Listeria monocytogenes</em> et sur la concentration critique <span class="math inline">\(C_{50} = -\beta_0 / \beta_1\)</span> (concentration pour laquelle <span class="math inline">\(P = 0{,}5\)</span>).</p>
+<div class="cell" data-caption="Simulation interactive de la fonction sigmoïde en R base">
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImNhcHRpb24iOiJTaW11bGF0aW9uIGludGVyYWN0aXZlIGRlIGxhIGZvbmN0aW9uIHNpZ21vw69kZSBlbiBSIGJhc2UiLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlfSwiY29kZSI6ImJldGFfMCA8LSAzLjUgICAgICMgTG9naXQgZW4gYWJzZW5jZSBkJ2luaGliaXRldXIgKFAwIMOpbGV2w6kpXG5iZXRhXzEgPC0gLTAuNyAgICAjIEVmZmV0IGluaGliaXRldXIgZGUgbGEgbmlzaW5lIChuw6lnYXRpZiA9IGluaGliaXRpb24pXG5cbmNvbmMgPC0gc2VxKDAsIDEyLCBsZW5ndGgub3V0ID0gMzAwKVxueiA8LSBiZXRhXzAgKyBiZXRhXzEgKiBjb25jXG5wcm9iIDwtIDEgLyAoMSArIGV4cCgteikpXG5jNTAgPC0gLWJldGFfMCAvIGJldGFfMVxuXG5wYXIobWFyID0gYyg0LjUsIDQuNSwgMywgMS41KSwgbGFzID0gMSlcbnBsb3QoXG4gIGNvbmMsIHByb2IsXG4gIHR5cGUgPSBcImxcIiwgbHdkID0gMywgY29sID0gXCIjMGQ2ZWZkXCIsXG4gIHlsaW0gPSBjKDAsIDEpLFxuICB4bGFiID0gXCJDb25jZW50cmF0aW9uIGVuIG5pc2luZSAobWcvTClcIixcbiAgeWxhYiA9IFwiUHJvYmFiaWxpdMOpIGRlIGNyb2lzc2FuY2UgUChZID0gMSlcIixcbiAgbWFpbiA9IHNwcmludGYoXCJDb3VyYmUgc2lnbW/Dr2RlIChDNTAgPSAlLjJmIG1nL0wpXCIsIGM1MClcbilcbmdyaWQoY29sID0gXCIjZTllY2VmXCIsIGx0eSA9IDEpXG5hYmxpbmUoaCA9IDAuNSwgY29sID0gXCIjZGMzNTQ1XCIsIGx0eSA9IDIsIGx3ZCA9IDEuNSlcblxuaWYgKGM1MCA+PSAwICYmIGM1MCA8PSAxMikge1xuICBhYmxpbmUodiA9IGM1MCwgY29sID0gXCIjMTk4NzU0XCIsIGx0eSA9IDMsIGx3ZCA9IDEuOClcbiAgcG9pbnRzKGM1MCwgMC41LCBwY2ggPSAxOSwgY29sID0gXCIjMTk4NzU0XCIsIGNleCA9IDEuNClcbiAgdGV4dChjNTAsIDAuNTYsIGxhYmVscyA9IHNwcmludGYoXCJDNTAgPSAlLjJmIG1nL0xcIiwgYzUwKSwgY29sID0gXCIjMTk4NzU0XCIsIHBvcyA9IDQsIGZvbnQgPSAyKVxufSJ9
+</script>
+</div>
+</div>
+</section>
+<section id="interprétation-biologique-les-odds-ratios-or" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="interprétation-biologique-les-odds-ratios-or"><span class="header-section-number">2.3</span> Interprétation biologique : les Odds Ratios (OR)</h3>
+<p>Les coefficients bruts <span class="math inline">\(\beta_j\)</span> s’expriment sur l’échelle du <em>logit</em>, peu intuitive biologiquement. On calcule donc leur exponentielle pour obtenir l’<strong>Odds Ratio (OR)</strong> :</p>
+<p><span class="math display">\[\text{OR}_j = e^{\beta_j}\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 35%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Valeur de <span class="math inline">\(\beta_j\)</span></th>
+<th style="text-align: center;">Valeur de $ _j = e^{_j}$</th>
+<th style="text-align: left;">Signification microbiologique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\beta_j &gt; 0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\text{OR}_j &gt; 1\)</span></td>
+<td style="text-align: left;"><strong>Facteur de risque / promoteur :</strong> augmente la cote de l’événement (ex. gène de résistance, température favorable).</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\beta_j = 0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\text{OR}_j = 1\)</span></td>
+<td style="text-align: left;"><strong>Absence d’effet :</strong> la variable n’influence pas la probabilité de l’événement.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\beta_j &lt; 0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\text{OR}_j &lt; 1\)</span></td>
+<td style="text-align: left;"><strong>Facteur protecteur / inhibiteur :</strong> diminue la cote de l’événement (ex. bactériocine, pH acide).</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled" title="Estimation et tests d'hypothèses">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Estimation et tests d’hypothèses
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Maximum de vraisemblance (MLE) :</strong> Contrairement à la régression linéaire, il n’existe pas de formule analytique directe. R utilise l’algorithme itératif <strong>IRLS</strong> (<em>Iteratively Reweighted Least Squares</em>) via la fonction native <code>glm(..., family = binomial(link = "logit"))</code>.</li>
+<li><strong>Test de Wald :</strong> Évalue la significativité individuelle de chaque variable (<span class="math inline">\(H_0 : \beta_j = 0\)</span>) via la statistique <span class="math inline">\(z = \hat{\beta}_j /\text{SE}(\hat{\beta}_j)\)</span>.</li>
+<li><strong>Test du rapport de vraisemblance (LRT) :</strong> Compare un modèle complet à un modèle emboîté par la différence de déviance (<span class="math inline">\(\Delta D \sim \chi^2_{\Delta   ext{ddl}}\)</span>) avec <code>anova(mod1, mod2, test = "Chisq")</code>.</li>
+</ul>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="travaux-pratiques-antibiorésistance-chez-escherichia-coli-r-base" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="travaux-pratiques-antibiorésistance-chez-escherichia-coli-r-base"><span class="header-section-number">3</span> Travaux Pratiques : Antibiorésistance chez <em>Escherichia coli</em> (R base)</h2>
+<section id="simulation-de-la-cohorte-clinique" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="simulation-de-la-cohorte-clinique"><span class="header-section-number">3.1</span> Simulation de la cohorte clinique</h3>
+<p>Nous étudions la résistance aux céphalosporines de 3ᵉ génération (<code>resistance</code> : <code>1</code> = résistant, <code>0</code> = sensible) sur <span class="math inline">\(n = 250\)</span> isolats cliniques d’<em>Escherichia coli</em> en fonction de trois facteurs :</p>
+<ul>
+<li><code>atb_anterieur</code> : prise d’antibiotiques dans les 30 jours précédents (<code>0</code> = Non, <code>1</code> = Oui) ;</li>
+<li><code>gene_blactx</code> : détection par PCR du gène <span class="math inline">\(^\beta\)</span>-lactamase <code>blaCTX-M</code> (<code>0</code> = Absent, <code>1</code> = Présent) ;</li>
+<li><code>age</code> : âge du patient (en années).</li>
+</ul>
+<p>Exécutez le bloc suivant pour générer le jeu de données et explorer les tableaux de contingence avec les fonctions natives <code>table()</code> et <code>prop.table()</code>.</p>
+<div class="cell" data-caption="Génération et exploration des données microbiologiques">
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImNhcHRpb24iOiJHw6luw6lyYXRpb24gZXQgZXhwbG9yYXRpb24gZGVzIGRvbm7DqWVzIG1pY3JvYmlvbG9naXF1ZXMiLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlfSwiY29kZSI6InNldC5zZWVkKDQyKVxubiA8LSAyNTBcblxuYXRiX2FudGVyaWV1ciA8LSByYmlub20obiwgc2l6ZSA9IDEsIHByb2IgPSAwLjQyKVxuZ2VuZV9ibGFjdHggICA8LSByYmlub20obiwgc2l6ZSA9IDEsIHByb2IgPSAwLjMwKVxuYWdlICAgICAgICAgICA8LSByb3VuZChybm9ybShuLCBtZWFuID0gNTYsIHNkID0gMTUpKVxuYWdlICAgICAgICAgICA8LSBwbWluKHBtYXgoYWdlLCAxOCksIDkyKVxuXG4jIFByw6lkaWN0ZXVyIGxpbsOpYWlyZSB2cmFpXG5sb2dpdF9wIDwtIC0zLjEgKyAxLjI1ICogYXRiX2FudGVyaWV1ciArIDIuMzUgKiBnZW5lX2JsYWN0eCArIDAuMDI1ICogYWdlXG5wcm9iX3JlcyA8LSAxIC8gKDEgKyBleHAoLWxvZ2l0X3ApKVxucmVzaXN0YW5jZSA8LSByYmlub20obiwgc2l6ZSA9IDEsIHByb2IgPSBwcm9iX3JlcylcblxuZWNvbGkgPC0gZGF0YS5mcmFtZShcbiAgcmVzaXN0YW5jZSA9IHJlc2lzdGFuY2UsXG4gIGF0Yl9hbnRlcmlldXIgPSBmYWN0b3IoYXRiX2FudGVyaWV1ciwgbGV2ZWxzID0gYygwLCAxKSwgbGFiZWxzID0gYyhcIk5vblwiLCBcIk91aVwiKSksXG4gIGdlbmVfYmxhY3R4ICAgPSBmYWN0b3IoZ2VuZV9ibGFjdHgsIGxldmVscyA9IGMoMCwgMSksIGxhYmVscyA9IGMoXCJBYnNlbnRcIiwgXCJQcsOpc2VudFwiKSksXG4gIGFnZSA9IGFnZVxuKVxuXG5oZWFkKGVjb2xpLCA4KVxuXG5jYXQoXCJcXG4tLS0gVGF1eCBkZSByw6lzaXN0YW5jZSBzZWxvbiBsYSBwcsOpc2VuY2UgZHUgZ8OobmUgYmxhQ1RYLU0gLS0tXFxuXCIpXG5yb3VuZChwcm9wLnRhYmxlKHRhYmxlKEdlbmVfYmxhQ1RYID0gZWNvbGkkZ2VuZV9ibGFjdHgsIFJlc2lzdGFuY2UgPSBlY29saSRyZXNpc3RhbmNlKSwgbWFyZ2luID0gMSkgKiAxMDAsIDEpIn0=
+</script>
+</div>
+</div>
+</section>
+<section id="ajustement-du-modèle-et-calcul-des-odds-ratios" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="ajustement-du-modèle-et-calcul-des-odds-ratios"><span class="header-section-number">3.2</span> Ajustement du modèle et calcul des Odds Ratios</h3>
+<p>Nous ajustons le modèle logistique multivarié avec <code>glm()</code> (package <code>stats</code> intégré à R base), puis nous extrayons les <strong>Odds Ratios</strong> et leurs <strong>intervalles de confiance à 95 %</strong> à l’aide de <code>coef()</code> et <code>confint.default()</code>.</p>
+<div class="cell" data-caption="Ajustement du modèle glm() et extraction des Odds Ratios">
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImNhcHRpb24iOiJBanVzdGVtZW50IGR1IG1vZMOobGUgZ2xtKCkgZXQgZXh0cmFjdGlvbiBkZXMgT2RkcyBSYXRpb3MiLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlfSwiY29kZSI6Im1vZGVsZSA8LSBnbG0oXG4gIHJlc2lzdGFuY2UgfiBhdGJfYW50ZXJpZXVyICsgZ2VuZV9ibGFjdHggKyBhZ2UsXG4gIGRhdGEgPSBlY29saSxcbiAgZmFtaWx5ID0gYmlub21pYWwobGluayA9IFwibG9naXRcIilcbilcblxuc3VtbWFyeShtb2RlbGUpXG5cbiMgQ2FsY3VsIGRlcyBPZGRzIFJhdGlvcyBldCBJQyDDoCA5NSAlXG5vcl90YWJsZSA8LSBjYmluZChcbiAgQmV0YSAgID0gY29lZihtb2RlbGUpLFxuICBPUiAgICAgPSBleHAoY29lZihtb2RlbGUpKSxcbiAgSUNfMi41ID0gZXhwKGNvbmZpbnQuZGVmYXVsdChtb2RlbGUpWywgMV0pLFxuICBJQ185Ny41ID0gZXhwKGNvbmZpbnQuZGVmYXVsdChtb2RlbGUpWywgMl0pLFxuICBwX3ZhbHVlID0gc3VtbWFyeShtb2RlbGUpJGNvZWZmaWNpZW50c1ssIDRdXG4pXG5cbmNhdChcIlxcbi0tLSBUYWJsZWF1IHLDqWNhcGl0dWxhdGlmIGRlcyBPZGRzIFJhdGlvcyAoSUMgOTUgJSkgLS0tXFxuXCIpXG5yb3VuZChvcl90YWJsZSwgNCkifQ==
+</script>
+</div>
+</div>
+</section>
+<section id="visualisation-forestière-forest-plot-des-odds-ratios-en-r-base" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="visualisation-forestière-forest-plot-des-odds-ratios-en-r-base"><span class="header-section-number">3.3</span> Visualisation forestière (<em>Forest Plot</em>) des Odds Ratios en R base</h3>
+<p>Un graphique forestier permet de vérifier immédiatement si l’intervalle de confiance à 95 % d’un facteur croise la ligne verticale d’effet nul (<span class="math inline">\(\text{OR} = 1\)</span>).</p>
+<div class="cell" data-caption="Forest plot des Odds Ratios en R base">
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImNhcHRpb24iOiJGb3Jlc3QgcGxvdCBkZXMgT2RkcyBSYXRpb3MgZW4gUiBiYXNlIiwiZWRpdCI6dHJ1ZSwiZXZhbCI6dHJ1ZX0sImNvZGUiOiIjIEV4Y2x1cmUgbCdpbnRlcmNlcHQgcG91ciBsZSBncmFwaGlxdWVcbm9yX3ZhcnMgPC0gb3JfdGFibGVbLTEsICwgZHJvcCA9IEZBTFNFXVxubm9tc192YXJzIDwtIGMoXCJBVEIgYW50w6lyaWV1ciAoT3VpKVwiLCBcIkfDqG5lIGJsYUNUWC1NIChQcsOpc2VudClcIiwgXCLDgmdlIChwYXIgYW5uw6llKVwiKVxuXG5wYXIobWFyID0gYyg0LjUsIDExLCAzLCAyKSwgbGFzID0gMSlcbnlfcG9zIDwtIHJldihzZXFfbGVuKG5yb3cob3JfdmFycykpKVxuXG5wbG90KFxuICBvcl92YXJzWywgXCJPUlwiXSwgeV9wb3MsXG4gIGxvZyA9IFwieFwiLFxuICB4bGltID0gYygwLjUsIG1heChvcl92YXJzWywgXCJJQ185Ny41XCJdKSAqIDEuMiksXG4gIHlsaW0gPSBjKDAuNSwgbnJvdyhvcl92YXJzKSArIDAuNSksXG4gIHBjaCA9IDE4LCBjZXggPSAxLjYsIGNvbCA9IFwiIzBkNmVmZFwiLFxuICB5YXh0ID0gXCJuXCIsXG4gIHhsYWIgPSBcIk9kZHMgUmF0aW8gKMOpY2hlbGxlIGxvZ2FyaXRobWlxdWUsIElDIDk1ICUpXCIsXG4gIHlsYWIgPSBcIlwiLFxuICBtYWluID0gXCJGYWN0ZXVycyBhc3NvY2nDqXMgw6AgbGEgcsOpc2lzdGFuY2UgY2hleiBFLiBjb2xpXCJcbilcbmdyaWQoY29sID0gXCIjZTllY2VmXCIsIGx0eSA9IDEpXG5hYmxpbmUodiA9IDEsIGNvbCA9IFwiI2RjMzU0NVwiLCBsdHkgPSAyLCBsd2QgPSAxLjUpXG5zZWdtZW50cyhvcl92YXJzWywgXCJJQ18yLjVcIl0sIHlfcG9zLCBvcl92YXJzWywgXCJJQ185Ny41XCJdLCB5X3BvcywgY29sID0gXCIjMGQ2ZWZkXCIsIGx3ZCA9IDIpXG5heGlzKDIsIGF0ID0geV9wb3MsIGxhYmVscyA9IG5vbXNfdmFycykifQ==
+</script>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="évaluation-diagnostique-du-modèle-r-base" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="évaluation-diagnostique-du-modèle-r-base"><span class="header-section-number">4</span> Évaluation diagnostique du modèle (R base)</h2>
+<p>Un modèle bien ajusté doit également être évalué sur sa capacité à discriminer les souches résistantes des souches sensibles :</p>
+<ul>
+<li><strong>Sensibilité (Vrais Positifs) :</strong> capacité à détecter correctement une souche réellement résistante (<span class="math inline">\(\text{VP} / (\text{VP} + \text{FN})\)</span>).</li>
+<li><strong>Spécificité (Vrais Négatifs) :</strong> capacité à classer correctement une souche réellement sensible (<span class="math inline">\(\text{VN} / (\text{VN} +  \text{FP})\)</span>).</li>
+<li><strong>Courbe ROC et AUC :</strong> trace la sensibilité en fonction de <span class="math inline">\(1 - \text{Spécificité}\)</span> pour tous les seuils possibles <span class="math inline">\(s \in [0, 1]\)</span>. Une <strong>AUC</strong> (<em>Area Under the Curve</em>) proche de <span class="math inline">\(1{,}0\)</span> indique une excellente discrimination (<span class="math inline">\(0{,}5\)</span> = hasard).</li>
+</ul>
+<div class="cell" data-caption="Matrice de confusion et courbe ROC calculées intégralement en R base">
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImNhcHRpb24iOiJNYXRyaWNlIGRlIGNvbmZ1c2lvbiBldCBjb3VyYmUgUk9DIGNhbGN1bMOpZXMgaW50w6lncmFsZW1lbnQgZW4gUiBiYXNlIiwiZWRpdCI6dHJ1ZSwiZXZhbCI6dHJ1ZX0sImNvZGUiOiJwcm9iX3ByZWQgPC0gcHJlZGljdChtb2RlbGUsIHR5cGUgPSBcInJlc3BvbnNlXCIpXG5cbiMgTWF0cmljZSBkZSBjb25mdXNpb24gYXUgc2V1aWwgY2xhc3NpcXVlIGRlIDAuNVxuc2V1aWwgPC0gMC41XG5jbGFzc2VfcHJlZCA8LSBpZmVsc2UocHJvYl9wcmVkID49IHNldWlsLCAxLCAwKVxubWMgPC0gdGFibGUoT2JzZXJ2ZSA9IGVjb2xpJHJlc2lzdGFuY2UsIFByZWRpdCA9IGNsYXNzZV9wcmVkKVxucHJpbnQobWMpXG5cbnNlbnNpYmlsaXRlIDwtIG1jW1wiMVwiLCBcIjFcIl0gLyBzdW0obWNbXCIxXCIsIF0pXG5zcGVjaWZpY2l0ZSA8LSBtY1tcIjBcIiwgXCIwXCJdIC8gc3VtKG1jW1wiMFwiLCBdKVxuZXhhY3RpdHVkZSAgPC0gc3VtKGRpYWcobWMpKSAvIHN1bShtYylcblxuY2F0KHNwcmludGYoXCJcXG5BdSBzZXVpbCAlLjJmIDogU2Vuc2liaWxpdMOpID0gJS4xZiAlJSB8IFNww6ljaWZpY2l0w6kgPSAlLjFmICUlIHwgRXhhY3RpdHVkZSA9ICUuMWYgJSVcXG5cIixcbiAgICAgICAgICAgIHNldWlsLCBzZW5zaWJpbGl0ZSAqIDEwMCwgc3BlY2lmaWNpdGUgKiAxMDAsIGV4YWN0aXR1ZGUgKiAxMDApKVxuXG4jIENhbGN1bCBleGFjdCBkZSBsYSBjb3VyYmUgUk9DIGV0IGRlIGwnQVVDIGVuIFIgYmFzZVxuc2V1aWxzIDwtIHNlcSgwLCAxLCBieSA9IDAuMDA1KVxudHByIDwtIHNhcHBseShzZXVpbHMsIGZ1bmN0aW9uKHMpIHN1bShwcm9iX3ByZWQgPj0gcyAmIGVjb2xpJHJlc2lzdGFuY2UgPT0gMSkgLyBzdW0oZWNvbGkkcmVzaXN0YW5jZSA9PSAxKSlcbmZwciA8LSBzYXBwbHkoc2V1aWxzLCBmdW5jdGlvbihzKSBzdW0ocHJvYl9wcmVkID49IHMgJiBlY29saSRyZXNpc3RhbmNlID09IDApIC8gc3VtKGVjb2xpJHJlc2lzdGFuY2UgPT0gMCkpXG5cbiMgQWlyZSBzb3VzIGxhIGNvdXJiZSBwYXIgbcOpdGhvZGUgZGVzIHRyYXDDqHplcyAob3JkcmUgY3JvaXNzYW50IGRlIEZQUilcbm9yZCA8LSBvcmRlcihmcHIsIHRwcilcbmZwcl9zIDwtIGZwcltvcmRdXG50cHJfcyA8LSB0cHJbb3JkXVxuYXVjIDwtIHN1bShkaWZmKGZwcl9zKSAqIChoZWFkKHRwcl9zLCAtMSkgKyB0YWlsKHRwcl9zLCAtMSkpIC8gMilcblxucGFyKG1hciA9IGMoNC41LCA0LjUsIDMsIDEuNSksIGxhcyA9IDEpXG5wbG90KFxuICBmcHJfcywgdHByX3MsXG4gIHR5cGUgPSBcImxcIiwgbHdkID0gMywgY29sID0gXCIjNmY0MmMxXCIsXG4gIHhsYWIgPSBcIjEgLSBTcMOpY2lmaWNpdMOpIChUYXV4IGRlIEZhdXggUG9zaXRpZnMpXCIsXG4gIHlsYWIgPSBcIlNlbnNpYmlsaXTDqSAoVGF1eCBkZSBWcmFpcyBQb3NpdGlmcylcIixcbiAgbWFpbiA9IHNwcmludGYoXCJDb3VyYmUgUk9DIGR1IG1vZMOobGUgKEFVQyA9ICUuM2YpXCIsIGF1YylcbilcbmdyaWQoY29sID0gXCIjZTllY2VmXCIsIGx0eSA9IDEpXG5hYmxpbmUoMCwgMSwgbHR5ID0gMiwgY29sID0gXCIjNmM3NTdkXCIpXG5wb2x5Z29uKGMoZnByX3MsIDEpLCBjKHRwcl9zLCAwKSwgY29sID0gcmdiKDAuNDQsIDAuMjYsIDAuNzYsIDAuMTIpLCBib3JkZXIgPSBOQSkifQ==
+</script>
+</div>
+</div>
+<hr>
+</section>
+<section id="conditions-dapplication-et-vigilance-méthodologique" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="conditions-dapplication-et-vigilance-méthodologique"><span class="header-section-number">5</span> Conditions d’application et vigilance méthodologique</h2>
+<p>Avant de publier ou d’interpréter un modèle logistique en microbiologie, vérifiez systématiquement :</p>
+<ol type="1">
+<li><strong>Indépendance des observations :</strong> Pas de réplicats techniques d’une même colonie ou de prélèvements répétés chez un même patient sans effets aléatoires (sinon, utiliser un modèle mixte <code>glmm</code>).</li>
+<li><strong>Taille d’échantillon (règle des 10 EPV) :</strong> Compter au moins <strong>10 événements</strong> dans la catégorie minoritaire par variable explicative incluse dans le modèle.</li>
+<li><strong>Absence de multicolinéarité :</strong> Deux gènes portés sur le même plasmide conjugatif peuvent être fortement corrélés, ce qui gonfle les erreurs standards des <span class="math inline">\(\hat{\beta}_j\)</span>.</li>
+<li><strong>Absence de séparation quasi-complète :</strong> Si 100 % des souches portant un gène donné sont résistantes, l’estimation par maximum de vraisemblance diverge (<span class="math inline">\(\hat{\beta}  o +\infty\)</span>). On utilise alors la régression pénalisée de Firth.</li>
+</ol>
+<hr>
+</section>
+<section id="exercice-dapplication-auto-corrigé" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="exercice-dapplication-auto-corrigé"><span class="header-section-number">6</span> Exercice d’application auto-corrigé</h2>
+<p>Un clinicien isole une souche d’<em>Escherichia coli</em> chez un patient de <strong>68 ans</strong> ayant reçu un <strong>traitement antibiotique antérieur (<code>"Oui"</code>)</strong>, mais chez qui la PCR <code>blaCTX-M</code> est <strong>négative (<code>"Absent"</code>)</strong>.</p>
+<p>Complétez le code ci-dessous pour calculer la probabilité prédite de résistance à l’aide de la fonction <code>predict(..., type = "response")</code>.</p>
+<div class="cell" data-exercise="ex_prediction_ecoli">
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWUsImV4ZXJjaXNlIjoiZXhfcHJlZGljdGlvbl9lY29saSJ9LCJjb2RlIjoibm91dmVhdV9wYXRpZW50IDwtIGRhdGEuZnJhbWUoXG4gIGF0Yl9hbnRlcmlldXIgPSBmYWN0b3IoXCJPdWlcIiwgbGV2ZWxzID0gYyhcIk5vblwiLCBcIk91aVwiKSksXG4gIGdlbmVfYmxhY3R4ICAgPSBmYWN0b3IoXCJBYnNlbnRcIiwgbGV2ZWxzID0gYyhcIkFic2VudFwiLCBcIlByw6lzZW50XCIpKSxcbiAgYWdlICAgICAgICAgICA9IDY4XG4pXG5cbiMgQ2FsY3VsZXogbGEgcHJvYmFiaWxpdMOpIHByw6lkaXRlIGRlIHLDqXNpc3RhbmNlIDpcbnByb2JfcGF0aWVudCA8LSBwcmVkaWN0KF9fX19fXywgbmV3ZGF0YSA9IF9fX19fXywgdHlwZSA9IFwiX19fX19fXCIpXG5cbmNhdChzcHJpbnRmKFwiUHJvYmFiaWxpdMOpIHByw6lkaXRlIGRlIHLDqXNpc3RhbmNlIDogJS4xZiAlJVxcblwiLCBwcm9iX3BhdGllbnQgKiAxMDApKSJ9
+</script>
+</div>
+</div>
+<div class="hint webr-ojs-exercise exercise-hint d-none" data-exercise="ex_prediction_ecoli">
+<div class="callout callout-style-default callout-tip callout-titled" title="Indice">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Indice
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Passez l’objet <code>modele</code> en premier argument de <code>predict()</code>, le tableau <code>nouveau_patient</code> à l’argument <code>newdata</code>, et <code>"response"</code> à l’argument <code>type</code> pour obtenir une probabilité entre 0 et 1 (et non le logit).</p>
+</div>
+</div>
+</div>
+<div class="webr-ojs-exercise exercise-solution d-none" data-exercise="ex_prediction_ecoli">
+<div class="callout callout-style-default callout-important callout-titled" title="Solution">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Solution
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>nouveau_patient <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">atb_anterieur =</span> <span class="fu">factor</span>(<span class="st">"Oui"</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Non"</span>, <span class="st">"Oui"</span>)),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_blactx   =</span> <span class="fu">factor</span>(<span class="st">"Absent"</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Absent"</span>, <span class="st">"Présent"</span>)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">age           =</span> <span class="dv">68</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>prob_patient <span class="ot">&lt;-</span> <span class="fu">predict</span>(modele, <span class="at">newdata =</span> nouveau_patient, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"Probabilité prédite de résistance : %.1f %%</span><span class="sc">\n</span><span class="st">"</span>, prob_patient <span class="sc">*</span> <span class="dv">100</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<!-- -->
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyIsImd0Il0sInJlcG9zIjpbXX0sInJlbmRlcl9kZiI6Imd0LWludGVyYWN0aXZlIn0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC03IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV83O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzcgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici03LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBleGVyY2lzZSBjb25maWd1cmF0aW9uXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKFxuICAgIHtcbiAgICAgIGlkOiBcIndlYnItNy1jb250ZW50c1wiLFxuICAgICAgZW52aXI6IGBleGVyY2lzZS1lbnYtJHtibG9jay5hdHRyLmV4ZXJjaXNlfWAsXG4gICAgICBlcnJvcjogZmFsc2UsXG4gICAgICBjYXB0aW9uOiAnRXhlcmNpc2UnLFxuICAgIH0sXG4gICAgYmxvY2suYXR0clxuICApO1xuXG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxudmlld29mIF93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbl93ZWJyX2ZlZWRiYWNrXzcgPSB7XG4gIGNvbnN0IHsgV2ViUkdyYWRlciB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3QgZW1wdHlGZWVkYmFjayA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpO1xuXG4gIGNvbnN0IGdyYWRlciA9IG5ldyBXZWJSR3JhZGVyKF93ZWJyX3ZhbHVlXzcuZXZhbHVhdG9yKTtcbiAgY29uc3QgZmVlZGJhY2sgPSBhd2FpdCBncmFkZXIuZ3JhZGVFeGVyY2lzZSgpO1xuICBpZiAoIWZlZWRiYWNrKSByZXR1cm4gZW1wdHlGZWVkYmFjaztcbiAgcmV0dXJuIGZlZWRiYWNrO1xufVxuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTYiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzY7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici02IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNiA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTYtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici02LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzYgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzYsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC01IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV81O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzUgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici01LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV81ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl81LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNDtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl80ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTQtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNCwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTMiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0zIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0zLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzMgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzMsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoiX3dlYnJfdmFsdWVfMSA9IHtcbiAgY29uc3QgeyBoaWdobGlnaHRSLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0xLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBldmFsdWF0aW9uIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oe1xuICAgIGlkOiBcIndlYnItMS1jb250ZW50c1wiLFxuICAgIGVjaG86IHRydWUsXG4gICAgb3V0cHV0OiB0cnVlXG4gIH0sIGJsb2NrLmF0dHIpO1xuXG4gIC8vIEV2YWx1YXRlIHRoZSBwcm92aWRlZCBSIGNvZGVcbiAgY29uc3QgcmVzdWx0ID0gd2ViUk9qcy5wcm9jZXNzKHtjb2RlOiBibG9jay5jb2RlLCBvcHRpb25zfSwge30pO1xuXG4gIC8vIEVhcmx5IHlpZWxkIHdoaWxlIHdlIHdhaXQgZm9yIHRoZSBmaXJzdCBldmFsdWF0aW9uIGFuZCByZW5kZXJcbiAgaWYgKG9wdGlvbnMub3V0cHV0ICYmICEoXCIxXCIgaW4gd2ViUk9qcy5yZW5kZXJlZE9qcykpIHtcbiAgICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuICAgIGNvbnN0IHNwaW5uZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuXG4gICAgaWYgKG9wdGlvbnMuZWNobykge1xuICAgICAgLy8gU2hvdyBvdXRwdXQgYXMgaGlnaGxpZ2h0ZWQgc291cmNlXG4gICAgICBjb25zdCBwcmVFbGVtID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcInByZVwiKTtcbiAgICAgIGNvbnRhaW5lci5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGVcIjtcbiAgICAgIHByZUVsZW0uY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlIHJcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoaGlnaGxpZ2h0UihibG9jay5jb2RlKSk7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ncm93IHNwaW5uZXItZ3Jvdy1zbSBtLTIgcG9zaXRpb24tYWJzb2x1dGUgdG9wLTAgZW5kLTBcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQocHJlRWxlbSk7XG4gICAgfSBlbHNlIHtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWJvcmRlciBzcGlubmVyLWJvcmRlci1zbVwiO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgIH1cblxuICAgIHlpZWxkIGNvbnRhaW5lcjtcbiAgfVxuXG4gIHdlYlJPanMucmVuZGVyZWRPanNbXCIxXCJdID0gdHJ1ZTtcbiAgeWllbGQgYXdhaXQgcmVzdWx0O1xufVxuIn0seyJjZWxsTmFtZSI6IndlYnItcHJlbHVkZSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IndlYlJPanMgPSB7XG4gIGNvbnN0IHsgV2ViUiwgQ2hhbm5lbFR5cGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWUuV2ViUjtcbiAgY29uc3Qge1xuICAgIFdlYlJFdmFsdWF0b3IsXG4gICAgV2ViUkVudmlyb25tZW50TWFuYWdlcixcbiAgICBzZXR1cFIsXG4gICAgYjY0RGVjb2RlLFxuICAgIGNvbGxhcHNlUGF0aFxuICB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcblxuICBjb25zdCBzdGF0dXNDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctc3RhdHVzXCIpO1xuICBjb25zdCBpbmRpY2F0b3JDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpbmRpY2F0b3JDb250YWluZXIuY2xhc3NMaXN0LnJlbW92ZShcImQtbm9uZVwiKTtcblxuICBsZXQgc3RhdHVzVGV4dCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIilcbiAgc3RhdHVzVGV4dC5jbGFzc0xpc3QgPSBcImV4ZXJjaXNlLWxvYWRpbmctZGV0YWlsc1wiO1xuICBzdGF0dXNUZXh0ID0gc3RhdHVzQ29udGFpbmVyLmFwcGVuZENoaWxkKHN0YXR1c1RleHQpO1xuICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluaXRpYWxpc2VgO1xuXG4gIC8vIEhvaXN0IGluZGljYXRvciBvdXQgZnJvbSBmaW5hbCBzbGlkZSB3aGVuIHJ1bm5pbmcgdW5kZXIgcmV2ZWFsXG4gIGNvbnN0IHJldmVhbFN0YXR1cyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsIC5leGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaWYgKHJldmVhbFN0YXR1cykge1xuICAgIHJldmVhbFN0YXR1cy5yZW1vdmUoKTtcbiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCA+IC5zbGlkZXNcIikuYXBwZW5kQ2hpbGQocmV2ZWFsU3RhdHVzKTtcbiAgfVxuXG4gIC8vIE1ha2UgYW55IHJldmVhbCBzbGlkZXMgd2l0aCBsaXZlIGNlbGxzIHNjcm9sbGFibGVcbiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbChcIi5yZXZlYWwgLmV4ZXJjaXNlLWNlbGxcIikuZm9yRWFjaCgoZWwpID0+IHtcbiAgICBlbC5jbG9zZXN0KCdzZWN0aW9uLnNsaWRlJykuY2xhc3NMaXN0LmFkZChcInNjcm9sbGFibGVcIik7XG4gIH0pXG5cbiAgLy8gd2ViUiBzdXBwbGVtZW50YWwgZGF0YSBhbmQgb3B0aW9uc1xuICBjb25zdCBkYXRhQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLWRhdGFcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBkYXRhID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZGF0YUNvbnRlbnQpKTtcblxuICAvLyBHcmFiIGxpc3Qgb2YgcmVzb3VyY2VzIHRvIGJlIGRvd25sb2FkZWRcbiAgY29uc3QgZmlsZXNDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcInZmcy1maWxlXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZmlsZXMgPSBKU09OLnBhcnNlKGI2NERlY29kZShmaWxlc0NvbnRlbnQpKTtcblxuICAvLyBJbml0aWFsaXNlIHdlYlIgYW5kIHNldHVwIGZvciBSIGNvZGUgZXZhbHVhdGlvblxuICBsZXQgd2ViUlByb21pc2UgPSAoYXN5bmMgKHdlYlIpID0+IHtcbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHdlYlJgO1xuICAgIGF3YWl0IHdlYlIuaW5pdCgpO1xuXG4gICAgLy8gSW5zdGFsbCBwcm92aWRlZCBsaXN0IG9mIHBhY2thZ2VzXG4gICAgLy8gRW5zdXJlIHdlYlIgZGVmYXVsdCByZXBvIGlzIGluY2x1ZGVkXG4gICAgZGF0YS5wYWNrYWdlcy5yZXBvcy5wdXNoKFwiaHR0cHM6Ly9yZXBvLnItd2FzbS5vcmdcIilcbiAgICBhd2FpdCBkYXRhLnBhY2thZ2VzLnBrZ3MubWFwKChwa2cpID0+ICgpID0+IHtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcGFja2FnZTogJHtwa2d9YDtcbiAgICAgIHJldHVybiB3ZWJSLmV2YWxSVm9pZChgXG4gICAgICAgIHdlYnI6Omluc3RhbGwocGtnLCByZXBvcyA9IHJlcG9zKVxuICAgICAgICBsaWJyYXJ5KHBrZywgY2hhcmFjdGVyLm9ubHkgPSBUUlVFKVxuICAgICAgYCwgeyBlbnY6IHtcbiAgICAgICAgcGtnOiBwa2csXG4gICAgICAgIHJlcG9zOiBkYXRhLnBhY2thZ2VzLnJlcG9zLFxuICAgICAgfX0pO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgLy8gRG93bmxvYWQgYW5kIGluc3RhbGwgcmVzb3VyY2VzXG4gICAgYXdhaXQgZmlsZXMubWFwKChmaWxlKSA9PiBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBuYW1lID0gZmlsZS5zdWJzdHJpbmcoZmlsZS5sYXN0SW5kZXhPZignLycpICsgMSk7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHJlc291cmNlOiAke25hbWV9YDtcbiAgICAgIGNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goZmlsZSk7XG4gICAgICBpZiAoIXJlc3BvbnNlLm9rKSB7XG4gICAgICAgIHRocm93IG5ldyBFcnJvcihgQ2FuJ3QgZG93bmxvYWQgXFxgJHtmaWxlfVxcYC4gRXJyb3IgJHtyZXNwb25zZS5zdGF0dXN9OiBcIiR7cmVzcG9uc2Uuc3RhdHVzVGV4dH1cIi5gKTtcbiAgICAgIH1cbiAgICAgIGNvbnN0IGRhdGEgPSBhd2FpdCByZXNwb25zZS5hcnJheUJ1ZmZlcigpO1xuXG4gICAgICAvLyBTdG9yZSBVUkxzIGluIHRoZSBjd2Qgd2l0aG91dCBhbnkgc3ViZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgaWYgKGZpbGUuaW5jbHVkZXMoXCI6Ly9cIikpIHtcbiAgICAgICAgZmlsZSA9IG5hbWU7XG4gICAgICB9XG5cbiAgICAgIC8vIENvbGxhcHNlIGhpZ2hlciBkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBmaWxlID0gY29sbGFwc2VQYXRoKGZpbGUpO1xuXG4gICAgICAvLyBDcmVhdGUgZGlyZWN0b3J5IHRyZWUsIGlnbm9yaW5nIFwiZGlyZWN0b3J5IGV4aXN0c1wiIFZGUyBlcnJvcnNcbiAgICAgIGNvbnN0IHBhcnRzID0gZmlsZS5zcGxpdCgnLycpLnNsaWNlKDAsIC0xKTtcbiAgICAgIGxldCBwYXRoID0gJyc7XG4gICAgICB3aGlsZSAocGFydHMubGVuZ3RoID4gMCkge1xuICAgICAgICBwYXRoICs9IHBhcnRzLnNoaWZ0KCkgKyAnLyc7XG4gICAgICAgIGNvbnN0IGFuYWx5c2lzID0gYXdhaXQgd2ViUi5GUy5hbmFseXplUGF0aChwYXRoKTtcbiAgICAgICAgaWYgKCFhbmFseXNpcy5leGlzdHMpIHtcbiAgICAgICAgICB0cnkge1xuICAgICAgICAgICAgYXdhaXQgd2ViUi5GUy5ta2RpcihwYXRoKTtcbiAgICAgICAgICB9IGNhdGNoIChlKSB7XG4gICAgICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYEZpbGVzeXN0ZW0gRXJyb3I6IFwiJHtlLm1lc3NhZ2V9XCIuYCk7XG4gICAgICAgICAgfVxuICAgICAgICB9XG4gICAgICB9XG5cbiAgICAgIC8vIFdyaXRlIHRoaXMgZmlsZSB0byB0aGUgVkZTXG4gICAgICByZXR1cm4gYXdhaXQgd2ViUi5GUy53cml0ZUZpbGUoZmlsZSwgbmV3IFVpbnQ4QXJyYXkoZGF0YSkpO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbnN0YWxsaW5nIHdlYlIgc2hpbXNgO1xuICAgIGF3YWl0IHdlYlIuZXZhbFJWb2lkKGB3ZWJyOjpzaGltX2luc3RhbGwoKWApO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBXZWJSIGVudmlyb25tZW50IHNldHVwYDtcbiAgICBhd2FpdCBzZXR1cFIod2ViUiwgZGF0YSk7XG5cbiAgICBzdGF0dXNUZXh0LnJlbW92ZSgpO1xuICAgIGlmIChzdGF0dXNDb250YWluZXIuY2hpbGRyZW4ubGVuZ3RoID09IDApIHtcbiAgICAgIHN0YXR1c0NvbnRhaW5lci5wYXJlbnROb2RlLnJlbW92ZSgpO1xuICAgIH1cbiAgICByZXR1cm4gd2ViUjtcbiAgfSkobmV3IFdlYlIoZGF0YS5vcHRpb25zKSk7XG5cbiAgLy8gS2VlcCB0cmFjayBvZiBpbml0aWFsIE9KUyBibG9jayByZW5kZXJcbiAgY29uc3QgcmVuZGVyZWRPanMgPSB7fTtcblxuICBjb25zdCBwcm9jZXNzID0gYXN5bmMgKGNvbnRleHQsIGlucHV0cykgPT4ge1xuICAgIGNvbnN0IHdlYlIgPSBhd2FpdCB3ZWJSUHJvbWlzZTtcbiAgICBjb25zdCBldmFsdWF0b3IgPSBuZXcgV2ViUkV2YWx1YXRvcih3ZWJSLCBjb250ZXh0KVxuICAgIGF3YWl0IGV2YWx1YXRvci5wcm9jZXNzKGlucHV0cyk7XG4gICAgcmV0dXJuIGV2YWx1YXRvci5jb250YWluZXI7XG4gIH1cblxuICByZXR1cm4ge1xuICAgIHByb2Nlc3MsXG4gICAgd2ViUlByb21pc2UsXG4gICAgcmVuZGVyZWRPanMsXG4gIH07XG59XG4ifV19
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+
+</main>
+<!-- /main column -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../..";
+window._ojs.paths.docToRoot = "";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Code source</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Régression Logistique Appliquée à la Microbiologie"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Cours magistral et travaux pratiques interactifs en R base (Master Microbiologie)"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Bensaid — Département de Microbiologie "</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> fr</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">  live-html:</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">    theme:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">      - cosmo</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-location: left</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-title: "Plan du cours"</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: false</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">    embed-resources: false</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">    smooth-scroll: true</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co">    fig-align: center</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">    callout-appearance: default</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="an">engine:</span><span class="co"> knitr</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="an">webr:</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">  render-df: gt-interactive</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">  autoload-packages: false</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>{{&lt; include ./_extensions/r-wasm/live/_knitr.qmd &gt;}}</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="in">#| include: false</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="in">set.seed(2026)</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="fu">## Introduction : Pourquoi la régression logistique en microbiologie ?</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>En microbiologie, de nombreux phénomènes biologiques et cliniques s'expriment sous forme d'événements **binaires** (dichotomiques, codés $Y \in <span class="sc">\{</span>0, 1<span class="sc">\}</span>$) plutôt que par des mesures continues :</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Microbiologie prévisionnelle :** Croissance ($Y = 1$) vs non-croissance ($Y = 0$) de *Listeria monocytogenes* selon la concentration en conservateur, le pH ou l'activité de l'eau ($a_w$).</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Épidémiologie et antibiorésistance :** Souche résistante ($Y = 1$) vs sensible ($Y = 0$) à un antibiotique selon l'exposition préalable, le service hospitalier ou la présence d'un gène de résistance.</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Pathogénicité et virulence :** Survie ou mortalité d'un modèle hôte après inoculation d'une dose bactérienne donnée.</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Diagnostic environnemental :** Détection positive ($Y = 1$) vs négative ($Y = 0$) d'un pathogène dans un échantillon d'eau ou d'aliment.</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning title="Pourquoi ne pas utiliser une régression linéaire classique ?"}</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>Si l'on modélise directement $Y = \beta_0 + \beta_1 X + \epsilon$ par les moindres carrés :</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Les valeurs prédites peuvent sortir de l'intervalle $<span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ (probabilités négatives ou supérieures à 100 %).</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>La variance des résidus n'est pas constante (**hétéroscédasticité**, car $\text{Var}(Y) = P(1-P)$ dépend de $X$).</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Les résidus ne suivent pas une loi normale, mais une **loi de Bernoulli**.</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Fondements mathématiques du modèle</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="fu">### De la probabilité au Logit</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>Soit $P = P(Y = 1 \mid X_1, \dots, X_k)$ la probabilité que l'événement biologique se produise. On définit successivement :</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**La cote (*Odds*) :** le rapport entre la probabilité que l'événement survienne et la probabilité qu'il ne survienne pas :</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>   $$\text{Odds} = \text{P}/{1 - P} \in ]0, +\infty[$$</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**La transformation Logit :** le logarithme népérien de la cote, qui ramène l'échelle sur $]-\infty, +\infty[$ et permet d'écrire une combinaison linéaire des variables explicatives :</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>   $$\text{logit}(P) = \ln\left(\frac{P}{1 - P}\right) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \dots + \beta_k X_k = z$$</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**La fonction sigmoïde (logistique inverse) :** en isolant $P$, on obtient la courbe en « S » caractéristique :</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>   $$P(Y = 1 \mid X) = \frac{1}{1 + e^{-(\beta_0 + \beta_1 X_1 + \dots + \beta_k X_k)}}$$</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="fu">### Simulateur interactif : Courbe de croissance / inhibition (R base)</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>Modifiez les paramètres $\beta_0$ (ordonnée à l'origine) et $\beta_1$ (effet de la concentration en nisine) dans le bloc ci-dessous et cliquez sur **Run Code** pour visualiser l'effet sur la probabilité de croissance de *Listeria monocytogenes* et sur la concentration critique $C_{50} = -\beta_0 / \beta_1$ (concentration pour laquelle $P = 0{,}5$).</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a><span class="in">#| caption: "Simulation interactive de la fonction sigmoïde en R base"</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a><span class="in">beta_0 &lt;- 3.5     # Logit en absence d'inhibiteur (P0 élevé)</span></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="in">beta_1 &lt;- -0.7    # Effet inhibiteur de la nisine (négatif = inhibition)</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a><span class="in">conc &lt;- seq(0, 12, length.out = 300)</span></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="in">z &lt;- beta_0 + beta_1 * conc</span></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a><span class="in">prob &lt;- 1 / (1 + exp(-z))</span></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="in">c50 &lt;- -beta_0 / beta_1</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a><span class="in">par(mar = c(4.5, 4.5, 3, 1.5), las = 1)</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a><span class="in">plot(</span></span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a><span class="in">  conc, prob,</span></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a><span class="in">  type = "l", lwd = 3, col = "#0d6efd",</span></span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a><span class="in">  ylim = c(0, 1),</span></span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a><span class="in">  xlab = "Concentration en nisine (mg/L)",</span></span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="in">  ylab = "Probabilité de croissance P(Y = 1)",</span></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="in">  main = sprintf("Courbe sigmoïde (C50 = %.2f mg/L)", c50)</span></span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a><span class="in">grid(col = "#e9ecef", lty = 1)</span></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a><span class="in">abline(h = 0.5, col = "#dc3545", lty = 2, lwd = 1.5)</span></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a><span class="in">if (c50 &gt;= 0 &amp;&amp; c50 &lt;= 12) {</span></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="in">  abline(v = c50, col = "#198754", lty = 3, lwd = 1.8)</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="in">  points(c50, 0.5, pch = 19, col = "#198754", cex = 1.4)</span></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a><span class="in">  text(c50, 0.56, labels = sprintf("C50 = %.2f mg/L", c50), col = "#198754", pos = 4, font = 2)</span></span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="in">}</span></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a><span class="fu">### Interprétation biologique : les Odds Ratios (OR)</span></span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>Les coefficients bruts $\beta_j$ s'expriment sur l'échelle du *logit*, peu intuitive biologiquement. On calcule donc leur exponentielle pour obtenir l'**Odds Ratio (OR)** :</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>$$\text{OR}_j = e^{\beta_j}$$</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Valeur de $\beta_j$ <span class="pp">|</span> Valeur de $ \text{OR}_j = e^{\beta_j}$ <span class="pp">|</span> Signification microbiologique <span class="pp">|</span></span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a><span class="pp">| :---:</span> <span class="pp">| :---:</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_j &gt; 0$ <span class="pp">|</span> $\text{OR}_j &gt; 1$ <span class="pp">|</span> **Facteur de risque / promoteur :** augmente la cote de l'événement (ex. gène de résistance, température favorable). <span class="pp">|</span></span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_j = 0$ <span class="pp">|</span> $\text{OR}_j = 1$ <span class="pp">|</span> **Absence d'effet :** la variable n'influence pas la probabilité de l'événement. <span class="pp">|</span></span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_j &lt; 0$ <span class="pp">|</span> $\text{OR}_j &lt; 1$ <span class="pp">|</span> **Facteur protecteur / inhibiteur :** diminue la cote de l'événement (ex. bactériocine, pH acide). <span class="pp">|</span></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>::: {.callout-note title="Estimation et tests d'hypothèses"}</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Maximum de vraisemblance (MLE) :** Contrairement à la régression linéaire, il n'existe pas de formule analytique directe. R utilise l'algorithme itératif **IRLS** (*Iteratively Reweighted Least Squares*) via la fonction native <span class="in">`glm(..., family = binomial(link = "logit"))`</span>.</span>
+<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Test de Wald :** Évalue la significativité individuelle de chaque variable ($H_0 : \beta_j = 0$) via la statistique $z = \hat{\beta}_j /\text{SE}(\hat{\beta}_j)$.</span>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Test du rapport de vraisemblance (LRT) :** Compare un modèle complet à un modèle emboîté par la différence de déviance ($\Delta D \sim \chi^2_{\Delta   ext{ddl}}$) avec <span class="in">`anova(mod1, mod2, test = "Chisq")`</span>.</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a><span class="fu">## Travaux Pratiques : Antibiorésistance chez *Escherichia coli* (R base)</span></span>
+<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a><span class="fu">### Simulation de la cohorte clinique</span></span>
+<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>Nous étudions la résistance aux céphalosporines de 3ᵉ génération (<span class="in">`resistance`</span> : <span class="in">`1`</span> = résistant, <span class="in">`0`</span> = sensible) sur $n = 250$ isolats cliniques d'*Escherichia coli* en fonction de trois facteurs :</span>
+<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`atb_anterieur`</span> : prise d'antibiotiques dans les 30 jours précédents (<span class="in">`0`</span> = Non, <span class="in">`1`</span> = Oui) ;</span>
+<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`gene_blactx`</span> : détection par PCR du gène $^\beta$-lactamase <span class="in">`blaCTX-M`</span> (<span class="in">`0`</span> = Absent, <span class="in">`1`</span> = Présent) ;</span>
+<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`age`</span> : âge du patient (en années).</span>
+<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>Exécutez le bloc suivant pour générer le jeu de données et explorer les tableaux de contingence avec les fonctions natives <span class="in">`table()`</span> et <span class="in">`prop.table()`</span>.</span>
+<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a><span class="in">#| caption: "Génération et exploration des données microbiologiques"</span></span>
+<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a><span class="in">set.seed(42)</span></span>
+<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a><span class="in">n &lt;- 250</span></span>
+<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a><span class="in">atb_anterieur &lt;- rbinom(n, size = 1, prob = 0.42)</span></span>
+<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a><span class="in">gene_blactx   &lt;- rbinom(n, size = 1, prob = 0.30)</span></span>
+<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a><span class="in">age           &lt;- round(rnorm(n, mean = 56, sd = 15))</span></span>
+<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a><span class="in">age           &lt;- pmin(pmax(age, 18), 92)</span></span>
+<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a><span class="in"># Prédicteur linéaire vrai</span></span>
+<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a><span class="in">logit_p &lt;- -3.1 + 1.25 * atb_anterieur + 2.35 * gene_blactx + 0.025 * age</span></span>
+<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a><span class="in">prob_res &lt;- 1 / (1 + exp(-logit_p))</span></span>
+<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a><span class="in">resistance &lt;- rbinom(n, size = 1, prob = prob_res)</span></span>
+<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a><span class="in">ecoli &lt;- data.frame(</span></span>
+<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a><span class="in">  resistance = resistance,</span></span>
+<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a><span class="in">  atb_anterieur = factor(atb_anterieur, levels = c(0, 1), labels = c("Non", "Oui")),</span></span>
+<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="in">  gene_blactx   = factor(gene_blactx, levels = c(0, 1), labels = c("Absent", "Présent")),</span></span>
+<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="in">  age = age</span></span>
+<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="in">head(ecoli, 8)</span></span>
+<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a><span class="in">cat("\n--- Taux de résistance selon la présence du gène blaCTX-M ---\n")</span></span>
+<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a><span class="in">round(prop.table(table(Gene_blaCTX = ecoli$gene_blactx, Resistance = ecoli$resistance), margin = 1) * 100, 1)</span></span>
+<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### Ajustement du modèle et calcul des Odds Ratios</span></span>
+<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a>Nous ajustons le modèle logistique multivarié avec <span class="in">`glm()`</span> (package <span class="in">`stats`</span> intégré à R base), puis nous extrayons les **Odds Ratios** et leurs **intervalles de confiance à 95 %** à l'aide de <span class="in">`coef()`</span> et <span class="in">`confint.default()`</span>.</span>
+<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-176"><a href="#cb2-176" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-177"><a href="#cb2-177" aria-hidden="true" tabindex="-1"></a><span class="in">#| caption: "Ajustement du modèle glm() et extraction des Odds Ratios"</span></span>
+<span id="cb2-178"><a href="#cb2-178" aria-hidden="true" tabindex="-1"></a><span class="in">modele &lt;- glm(</span></span>
+<span id="cb2-179"><a href="#cb2-179" aria-hidden="true" tabindex="-1"></a><span class="in">  resistance ~ atb_anterieur + gene_blactx + age,</span></span>
+<span id="cb2-180"><a href="#cb2-180" aria-hidden="true" tabindex="-1"></a><span class="in">  data = ecoli,</span></span>
+<span id="cb2-181"><a href="#cb2-181" aria-hidden="true" tabindex="-1"></a><span class="in">  family = binomial(link = "logit")</span></span>
+<span id="cb2-182"><a href="#cb2-182" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-183"><a href="#cb2-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-184"><a href="#cb2-184" aria-hidden="true" tabindex="-1"></a><span class="in">summary(modele)</span></span>
+<span id="cb2-185"><a href="#cb2-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-186"><a href="#cb2-186" aria-hidden="true" tabindex="-1"></a><span class="in"># Calcul des Odds Ratios et IC à 95 %</span></span>
+<span id="cb2-187"><a href="#cb2-187" aria-hidden="true" tabindex="-1"></a><span class="in">or_table &lt;- cbind(</span></span>
+<span id="cb2-188"><a href="#cb2-188" aria-hidden="true" tabindex="-1"></a><span class="in">  Beta   = coef(modele),</span></span>
+<span id="cb2-189"><a href="#cb2-189" aria-hidden="true" tabindex="-1"></a><span class="in">  OR     = exp(coef(modele)),</span></span>
+<span id="cb2-190"><a href="#cb2-190" aria-hidden="true" tabindex="-1"></a><span class="in">  IC_2.5 = exp(confint.default(modele)[, 1]),</span></span>
+<span id="cb2-191"><a href="#cb2-191" aria-hidden="true" tabindex="-1"></a><span class="in">  IC_97.5 = exp(confint.default(modele)[, 2]),</span></span>
+<span id="cb2-192"><a href="#cb2-192" aria-hidden="true" tabindex="-1"></a><span class="in">  p_value = summary(modele)$coefficients[, 4]</span></span>
+<span id="cb2-193"><a href="#cb2-193" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-194"><a href="#cb2-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-195"><a href="#cb2-195" aria-hidden="true" tabindex="-1"></a><span class="in">cat("\n--- Tableau récapitulatif des Odds Ratios (IC 95 %) ---\n")</span></span>
+<span id="cb2-196"><a href="#cb2-196" aria-hidden="true" tabindex="-1"></a><span class="in">round(or_table, 4)</span></span>
+<span id="cb2-197"><a href="#cb2-197" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-198"><a href="#cb2-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-199"><a href="#cb2-199" aria-hidden="true" tabindex="-1"></a><span class="fu">### Visualisation forestière (*Forest Plot*) des Odds Ratios en R base</span></span>
+<span id="cb2-200"><a href="#cb2-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-201"><a href="#cb2-201" aria-hidden="true" tabindex="-1"></a>Un graphique forestier permet de vérifier immédiatement si l'intervalle de confiance à 95 % d'un facteur croise la ligne verticale d'effet nul ($\text{OR} = 1$).</span>
+<span id="cb2-202"><a href="#cb2-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-205"><a href="#cb2-205" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-206"><a href="#cb2-206" aria-hidden="true" tabindex="-1"></a><span class="in">#| caption: "Forest plot des Odds Ratios en R base"</span></span>
+<span id="cb2-207"><a href="#cb2-207" aria-hidden="true" tabindex="-1"></a><span class="in"># Exclure l'intercept pour le graphique</span></span>
+<span id="cb2-208"><a href="#cb2-208" aria-hidden="true" tabindex="-1"></a><span class="in">or_vars &lt;- or_table[-1, , drop = FALSE]</span></span>
+<span id="cb2-209"><a href="#cb2-209" aria-hidden="true" tabindex="-1"></a><span class="in">noms_vars &lt;- c("ATB antérieur (Oui)", "Gène blaCTX-M (Présent)", "Âge (par année)")</span></span>
+<span id="cb2-210"><a href="#cb2-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-211"><a href="#cb2-211" aria-hidden="true" tabindex="-1"></a><span class="in">par(mar = c(4.5, 11, 3, 2), las = 1)</span></span>
+<span id="cb2-212"><a href="#cb2-212" aria-hidden="true" tabindex="-1"></a><span class="in">y_pos &lt;- rev(seq_len(nrow(or_vars)))</span></span>
+<span id="cb2-213"><a href="#cb2-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-214"><a href="#cb2-214" aria-hidden="true" tabindex="-1"></a><span class="in">plot(</span></span>
+<span id="cb2-215"><a href="#cb2-215" aria-hidden="true" tabindex="-1"></a><span class="in">  or_vars[, "OR"], y_pos,</span></span>
+<span id="cb2-216"><a href="#cb2-216" aria-hidden="true" tabindex="-1"></a><span class="in">  log = "x",</span></span>
+<span id="cb2-217"><a href="#cb2-217" aria-hidden="true" tabindex="-1"></a><span class="in">  xlim = c(0.5, max(or_vars[, "IC_97.5"]) * 1.2),</span></span>
+<span id="cb2-218"><a href="#cb2-218" aria-hidden="true" tabindex="-1"></a><span class="in">  ylim = c(0.5, nrow(or_vars) + 0.5),</span></span>
+<span id="cb2-219"><a href="#cb2-219" aria-hidden="true" tabindex="-1"></a><span class="in">  pch = 18, cex = 1.6, col = "#0d6efd",</span></span>
+<span id="cb2-220"><a href="#cb2-220" aria-hidden="true" tabindex="-1"></a><span class="in">  yaxt = "n",</span></span>
+<span id="cb2-221"><a href="#cb2-221" aria-hidden="true" tabindex="-1"></a><span class="in">  xlab = "Odds Ratio (échelle logarithmique, IC 95 %)",</span></span>
+<span id="cb2-222"><a href="#cb2-222" aria-hidden="true" tabindex="-1"></a><span class="in">  ylab = "",</span></span>
+<span id="cb2-223"><a href="#cb2-223" aria-hidden="true" tabindex="-1"></a><span class="in">  main = "Facteurs associés à la résistance chez E. coli"</span></span>
+<span id="cb2-224"><a href="#cb2-224" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-225"><a href="#cb2-225" aria-hidden="true" tabindex="-1"></a><span class="in">grid(col = "#e9ecef", lty = 1)</span></span>
+<span id="cb2-226"><a href="#cb2-226" aria-hidden="true" tabindex="-1"></a><span class="in">abline(v = 1, col = "#dc3545", lty = 2, lwd = 1.5)</span></span>
+<span id="cb2-227"><a href="#cb2-227" aria-hidden="true" tabindex="-1"></a><span class="in">segments(or_vars[, "IC_2.5"], y_pos, or_vars[, "IC_97.5"], y_pos, col = "#0d6efd", lwd = 2)</span></span>
+<span id="cb2-228"><a href="#cb2-228" aria-hidden="true" tabindex="-1"></a><span class="in">axis(2, at = y_pos, labels = noms_vars)</span></span>
+<span id="cb2-229"><a href="#cb2-229" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-230"><a href="#cb2-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-231"><a href="#cb2-231" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb2-232"><a href="#cb2-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-233"><a href="#cb2-233" aria-hidden="true" tabindex="-1"></a><span class="fu">## Évaluation diagnostique du modèle (R base)</span></span>
+<span id="cb2-234"><a href="#cb2-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-235"><a href="#cb2-235" aria-hidden="true" tabindex="-1"></a>Un modèle bien ajusté doit également être évalué sur sa capacité à discriminer les souches résistantes des souches sensibles :</span>
+<span id="cb2-236"><a href="#cb2-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-237"><a href="#cb2-237" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Sensibilité (Vrais Positifs) :** capacité à détecter correctement une souche réellement résistante ($\text{VP} / (\text{VP} + \text{FN})$).</span>
+<span id="cb2-238"><a href="#cb2-238" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Spécificité (Vrais Négatifs) :** capacité à classer correctement une souche réellement sensible ($\text{VN} / (\text{VN} +  \text{FP})$).</span>
+<span id="cb2-239"><a href="#cb2-239" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Courbe ROC et AUC :** trace la sensibilité en fonction de $1 - \text{Spécificité}$ pour tous les seuils possibles $s \in [0, 1]$. Une **AUC** (*Area Under the Curve*) proche de $1{,}0$ indique une excellente discrimination ($0{,}5$ = hasard).</span>
+<span id="cb2-240"><a href="#cb2-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-243"><a href="#cb2-243" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-244"><a href="#cb2-244" aria-hidden="true" tabindex="-1"></a><span class="in">#| caption: "Matrice de confusion et courbe ROC calculées intégralement en R base"</span></span>
+<span id="cb2-245"><a href="#cb2-245" aria-hidden="true" tabindex="-1"></a><span class="in">prob_pred &lt;- predict(modele, type = "response")</span></span>
+<span id="cb2-246"><a href="#cb2-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-247"><a href="#cb2-247" aria-hidden="true" tabindex="-1"></a><span class="in"># Matrice de confusion au seuil classique de 0.5</span></span>
+<span id="cb2-248"><a href="#cb2-248" aria-hidden="true" tabindex="-1"></a><span class="in">seuil &lt;- 0.5</span></span>
+<span id="cb2-249"><a href="#cb2-249" aria-hidden="true" tabindex="-1"></a><span class="in">classe_pred &lt;- ifelse(prob_pred &gt;= seuil, 1, 0)</span></span>
+<span id="cb2-250"><a href="#cb2-250" aria-hidden="true" tabindex="-1"></a><span class="in">mc &lt;- table(Observe = ecoli$resistance, Predit = classe_pred)</span></span>
+<span id="cb2-251"><a href="#cb2-251" aria-hidden="true" tabindex="-1"></a><span class="in">print(mc)</span></span>
+<span id="cb2-252"><a href="#cb2-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-253"><a href="#cb2-253" aria-hidden="true" tabindex="-1"></a><span class="in">sensibilite &lt;- mc["1", "1"] / sum(mc["1", ])</span></span>
+<span id="cb2-254"><a href="#cb2-254" aria-hidden="true" tabindex="-1"></a><span class="in">specificite &lt;- mc["0", "0"] / sum(mc["0", ])</span></span>
+<span id="cb2-255"><a href="#cb2-255" aria-hidden="true" tabindex="-1"></a><span class="in">exactitude  &lt;- sum(diag(mc)) / sum(mc)</span></span>
+<span id="cb2-256"><a href="#cb2-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-257"><a href="#cb2-257" aria-hidden="true" tabindex="-1"></a><span class="in">cat(sprintf("\nAu seuil %.2f : Sensibilité = %.1f %% | Spécificité = %.1f %% | Exactitude = %.1f %%\n",</span></span>
+<span id="cb2-258"><a href="#cb2-258" aria-hidden="true" tabindex="-1"></a><span class="in">            seuil, sensibilite * 100, specificite * 100, exactitude * 100))</span></span>
+<span id="cb2-259"><a href="#cb2-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-260"><a href="#cb2-260" aria-hidden="true" tabindex="-1"></a><span class="in"># Calcul exact de la courbe ROC et de l'AUC en R base</span></span>
+<span id="cb2-261"><a href="#cb2-261" aria-hidden="true" tabindex="-1"></a><span class="in">seuils &lt;- seq(0, 1, by = 0.005)</span></span>
+<span id="cb2-262"><a href="#cb2-262" aria-hidden="true" tabindex="-1"></a><span class="in">tpr &lt;- sapply(seuils, function(s) sum(prob_pred &gt;= s &amp; ecoli$resistance == 1) / sum(ecoli$resistance == 1))</span></span>
+<span id="cb2-263"><a href="#cb2-263" aria-hidden="true" tabindex="-1"></a><span class="in">fpr &lt;- sapply(seuils, function(s) sum(prob_pred &gt;= s &amp; ecoli$resistance == 0) / sum(ecoli$resistance == 0))</span></span>
+<span id="cb2-264"><a href="#cb2-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a><span class="in"># Aire sous la courbe par méthode des trapèzes (ordre croissant de FPR)</span></span>
+<span id="cb2-266"><a href="#cb2-266" aria-hidden="true" tabindex="-1"></a><span class="in">ord &lt;- order(fpr, tpr)</span></span>
+<span id="cb2-267"><a href="#cb2-267" aria-hidden="true" tabindex="-1"></a><span class="in">fpr_s &lt;- fpr[ord]</span></span>
+<span id="cb2-268"><a href="#cb2-268" aria-hidden="true" tabindex="-1"></a><span class="in">tpr_s &lt;- tpr[ord]</span></span>
+<span id="cb2-269"><a href="#cb2-269" aria-hidden="true" tabindex="-1"></a><span class="in">auc &lt;- sum(diff(fpr_s) * (head(tpr_s, -1) + tail(tpr_s, -1)) / 2)</span></span>
+<span id="cb2-270"><a href="#cb2-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-271"><a href="#cb2-271" aria-hidden="true" tabindex="-1"></a><span class="in">par(mar = c(4.5, 4.5, 3, 1.5), las = 1)</span></span>
+<span id="cb2-272"><a href="#cb2-272" aria-hidden="true" tabindex="-1"></a><span class="in">plot(</span></span>
+<span id="cb2-273"><a href="#cb2-273" aria-hidden="true" tabindex="-1"></a><span class="in">  fpr_s, tpr_s,</span></span>
+<span id="cb2-274"><a href="#cb2-274" aria-hidden="true" tabindex="-1"></a><span class="in">  type = "l", lwd = 3, col = "#6f42c1",</span></span>
+<span id="cb2-275"><a href="#cb2-275" aria-hidden="true" tabindex="-1"></a><span class="in">  xlab = "1 - Spécificité (Taux de Faux Positifs)",</span></span>
+<span id="cb2-276"><a href="#cb2-276" aria-hidden="true" tabindex="-1"></a><span class="in">  ylab = "Sensibilité (Taux de Vrais Positifs)",</span></span>
+<span id="cb2-277"><a href="#cb2-277" aria-hidden="true" tabindex="-1"></a><span class="in">  main = sprintf("Courbe ROC du modèle (AUC = %.3f)", auc)</span></span>
+<span id="cb2-278"><a href="#cb2-278" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-279"><a href="#cb2-279" aria-hidden="true" tabindex="-1"></a><span class="in">grid(col = "#e9ecef", lty = 1)</span></span>
+<span id="cb2-280"><a href="#cb2-280" aria-hidden="true" tabindex="-1"></a><span class="in">abline(0, 1, lty = 2, col = "#6c757d")</span></span>
+<span id="cb2-281"><a href="#cb2-281" aria-hidden="true" tabindex="-1"></a><span class="in">polygon(c(fpr_s, 1), c(tpr_s, 0), col = rgb(0.44, 0.26, 0.76, 0.12), border = NA)</span></span>
+<span id="cb2-282"><a href="#cb2-282" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-283"><a href="#cb2-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-284"><a href="#cb2-284" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb2-285"><a href="#cb2-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conditions d'application et vigilance méthodologique</span></span>
+<span id="cb2-287"><a href="#cb2-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-288"><a href="#cb2-288" aria-hidden="true" tabindex="-1"></a>Avant de publier ou d'interpréter un modèle logistique en microbiologie, vérifiez systématiquement :</span>
+<span id="cb2-289"><a href="#cb2-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-290"><a href="#cb2-290" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Indépendance des observations :** Pas de réplicats techniques d'une même colonie ou de prélèvements répétés chez un même patient sans effets aléatoires (sinon, utiliser un modèle mixte <span class="in">`glmm`</span>).</span>
+<span id="cb2-291"><a href="#cb2-291" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Taille d'échantillon (règle des 10 EPV) :** Compter au moins **10 événements** dans la catégorie minoritaire par variable explicative incluse dans le modèle.</span>
+<span id="cb2-292"><a href="#cb2-292" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Absence de multicolinéarité :** Deux gènes portés sur le même plasmide conjugatif peuvent être fortement corrélés, ce qui gonfle les erreurs standards des $\hat{\beta}_j$.</span>
+<span id="cb2-293"><a href="#cb2-293" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Absence de séparation quasi-complète :** Si 100 % des souches portant un gène donné sont résistantes, l'estimation par maximum de vraisemblance diverge ($\hat{\beta}  o +\infty$). On utilise alors la régression pénalisée de Firth.</span>
+<span id="cb2-294"><a href="#cb2-294" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-295"><a href="#cb2-295" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb2-296"><a href="#cb2-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-297"><a href="#cb2-297" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercice d'application auto-corrigé</span></span>
+<span id="cb2-298"><a href="#cb2-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-299"><a href="#cb2-299" aria-hidden="true" tabindex="-1"></a>Un clinicien isole une souche d'*Escherichia coli* chez un patient de **68 ans** ayant reçu un **traitement antibiotique antérieur (`"Oui"`)**, mais chez qui la PCR `blaCTX-M` est **négative (`"Absent"`)**.</span>
+<span id="cb2-300"><a href="#cb2-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-301"><a href="#cb2-301" aria-hidden="true" tabindex="-1"></a>Complétez le code ci-dessous pour calculer la probabilité prédite de résistance à l'aide de la fonction <span class="in">`predict(..., type = "response")`</span>.</span>
+<span id="cb2-302"><a href="#cb2-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-305"><a href="#cb2-305" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr}</span></span>
+<span id="cb2-306"><a href="#cb2-306" aria-hidden="true" tabindex="-1"></a><span class="in">#| exercise: ex_prediction_ecoli</span></span>
+<span id="cb2-307"><a href="#cb2-307" aria-hidden="true" tabindex="-1"></a><span class="in">nouveau_patient &lt;- data.frame(</span></span>
+<span id="cb2-308"><a href="#cb2-308" aria-hidden="true" tabindex="-1"></a><span class="in">  atb_anterieur = factor("Oui", levels = c("Non", "Oui")),</span></span>
+<span id="cb2-309"><a href="#cb2-309" aria-hidden="true" tabindex="-1"></a><span class="in">  gene_blactx   = factor("Absent", levels = c("Absent", "Présent")),</span></span>
+<span id="cb2-310"><a href="#cb2-310" aria-hidden="true" tabindex="-1"></a><span class="in">  age           = 68</span></span>
+<span id="cb2-311"><a href="#cb2-311" aria-hidden="true" tabindex="-1"></a><span class="in">)</span></span>
+<span id="cb2-312"><a href="#cb2-312" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-313"><a href="#cb2-313" aria-hidden="true" tabindex="-1"></a><span class="in"># Calculez la probabilité prédite de résistance :</span></span>
+<span id="cb2-314"><a href="#cb2-314" aria-hidden="true" tabindex="-1"></a><span class="in">prob_patient &lt;- predict(______, newdata = ______, type = "______")</span></span>
+<span id="cb2-315"><a href="#cb2-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-316"><a href="#cb2-316" aria-hidden="true" tabindex="-1"></a><span class="in">cat(sprintf("Probabilité prédite de résistance : %.1f %%\n", prob_patient * 100))</span></span>
+<span id="cb2-317"><a href="#cb2-317" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-318"><a href="#cb2-318" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-319"><a href="#cb2-319" aria-hidden="true" tabindex="-1"></a>::: { .hint exercise="ex_prediction_ecoli" }</span>
+<span id="cb2-320"><a href="#cb2-320" aria-hidden="true" tabindex="-1"></a>::: { .callout-tip title="Indice" }</span>
+<span id="cb2-321"><a href="#cb2-321" aria-hidden="true" tabindex="-1"></a>Passez l'objet <span class="in">`modele`</span> en premier argument de <span class="in">`predict()`</span>, le tableau <span class="in">`nouveau_patient`</span> à l'argument <span class="in">`newdata`</span>, et <span class="in">`"response"`</span> à l'argument <span class="in">`type`</span> pour obtenir une probabilité entre 0 et 1 (et non le logit).</span>
+<span id="cb2-322"><a href="#cb2-322" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-323"><a href="#cb2-323" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-324"><a href="#cb2-324" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-325"><a href="#cb2-325" aria-hidden="true" tabindex="-1"></a>::: { .solution exercise="ex_prediction_ecoli" }</span>
+<span id="cb2-326"><a href="#cb2-326" aria-hidden="true" tabindex="-1"></a>::: { .callout-important title="Solution" }</span>
+<span id="cb2-327"><a href="#cb2-327" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb2-328"><a href="#cb2-328" aria-hidden="true" tabindex="-1"></a>nouveau_patient <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-329"><a href="#cb2-329" aria-hidden="true" tabindex="-1"></a>  <span class="at">atb_anterieur =</span> <span class="fu">factor</span>(<span class="st">"Oui"</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Non"</span>, <span class="st">"Oui"</span>)),</span>
+<span id="cb2-330"><a href="#cb2-330" aria-hidden="true" tabindex="-1"></a>  <span class="at">gene_blactx   =</span> <span class="fu">factor</span>(<span class="st">"Absent"</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Absent"</span>, <span class="st">"Présent"</span>)),</span>
+<span id="cb2-331"><a href="#cb2-331" aria-hidden="true" tabindex="-1"></a>  <span class="at">age           =</span> <span class="dv">68</span></span>
+<span id="cb2-332"><a href="#cb2-332" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-333"><a href="#cb2-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-334"><a href="#cb2-334" aria-hidden="true" tabindex="-1"></a>prob_patient <span class="ot">&lt;-</span> <span class="fu">predict</span>(modele, <span class="at">newdata =</span> nouveau_patient, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb2-335"><a href="#cb2-335" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-336"><a href="#cb2-336" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"Probabilité prédite de résistance : %.1f %%</span><span class="sc">\n</span><span class="st">"</span>, prob_patient <span class="sc">*</span> <span class="dv">100</span>))</span>
+<span id="cb2-337"><a href="#cb2-337" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-338"><a href="#cb2-338" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb2-339"><a href="#cb2-339" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<script src="reg-log_files/libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
